@@ -1,0 +1,119 @@
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dcatde: <http://dcat-ap.de/def/dcatde/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix locn: <http://www.w3.org/ns/locn#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://dcat-ap.de/def/hashAlgorithms/md/5> a spdx:ChecksumAlgorithm .
+
+<http://publications.europa.eu/resource/authority/file-type/HTML> a dct:MediaTypeOrExtent .
+
+<http://publications.europa.eu/resource/authority/file-type/WMS_SRVC> a dct:MediaTypeOrExtent .
+
+<http://publications.europa.eu/resource/authority/file-type/ZIP> a dct:MediaTypeOrExtent .
+
+<http://publications.europa.eu/resource/authority/language/DEU> a dct:LinguisticSystem .
+
+<https://opendata.stadt-muenster.de/dataset/stadtklimaanalyse-2025-der-stadt-m%C3%BCnster> a dcat:Dataset,
+        foaf:Document ;
+    dcatde:contributorID <http://dcat-ap.de/def/contributors/openNRW>,
+        <https://opendata.stadt-muenster.de/> ;
+    dcatde:politicalGeocodingLevelURI <http://dcat-ap.de/def/politicalGeocoding/Level/municipality> ;
+    dcatde:politicalGeocodingURI <http://dcat-ap.de/def/politicalGeocoding/districtKey/05515> ;
+    dct:accessRights [ a dct:RightsStatement ;
+            rdfs:label "Public " ] ;
+    dct:description """<p>Auf dieser Seite erhalten Sie maschinenlesbare Daten der Stadtklimaanalyse 2025 für das gesamte Stadtgebiet Münster.</p>
+<p>Die aktuelle Stadtklimaanalyse aus dem April 2025 zeigt, wo in Münster die Hitzebelastung durch den Klimawandel steigt – besonders in dicht bebauten versiegelten Gebieten. Zentrales Ergebnis ist die Planungshinweiskarte: Sie identifiziert Hitze-Hotspots, betont die Bedeutung von Grün- und Freiflächen für ein gesundes Stadtklima und berücksichtigt besonders hitzeempfindliche Bevölkerungsgruppen. So lassen sich Schutzmaßnahmen gezielt planen.</p>
+<p>Die Downloads enthalten die folgenden Daten: </p>
+<ul>
+<li>Hitzeinsel</li>
+<li>Wirkraum</li>
+<li>Ausgleichsraum</li>
+<li>Kaltluftprozesse</li>
+<li>stadtklimatische Verträglichkeit</li>
+</ul>
+<p>Sie können die Daten entweder als Geopackage mit einzelnen Layern, oder als kombinierten WMS-Dienst abrufen.</p>
+<p>Mit dem interaktiven Kartentool <a href="https://geo.stadt-muenster.de/masterportal/stadtklimaportal/basic/#url">Stadtklimaportal</a> besteht außerdem die Möglichkeit, die Daten im Internetbrowser zu erkunden.</p>
+""" ;
+    dct:identifier "af65bd64-6454-4fb2-9add-093c5a895459" ;
+    dct:issued "2026-12-07T01:15:06+01:00"^^xsd:dateTime ;
+    dct:language <http://publications.europa.eu/resource/authority/language/DEU> ;
+    dct:modified "2026-08-12T13:01:01+02:00"^^xsd:dateTime ;
+    dct:publisher [ a foaf:Agent ;
+            dct:type "foaf:Organization" ;
+            foaf:homepage <https://www.stadt-muenster.de> ;
+            foaf:name "Stadt Münster" ] ;
+    dct:spatial [ a dct:Location ;
+            locn:adminUnitL2 <http://dcat-ap.de/def/politicalGeocoding/districtKey/05515> ] ;
+    dct:title "Stadtklimaanalyse 2025 der Stadt Münster" ;
+    dcat:contactPoint [ a vcard:Organization ;
+            vcard:fn "Open Data Koordination Münster" ;
+            vcard:hasEmail <mailto:opendata@citeq.de> ] ;
+    dcat:distribution <https://opendata.stadt-muenster.de/dataset/stadtklimaanalyse-2025-der-stadt-m%C3%BCnster-wms/resource/4de9b89b-fb6b-4c4e-931a-79d437182762>,
+        <https://opendata.stadt-muenster.de/dataset/stadtklimaanalyse-2025-der-stadt-m%C3%BCnster-wms/resource/e3cc8378-00e0-47e8-a176-adfa101a1eb4>,
+        <https://opendata.stadt-muenster.de/dataset/stadtklimaanalyse-2025-der-stadt-m%C3%BCnster-wms/resource/eecb7e0c-d712-4ec7-a10b-7a67bc722453> ;
+    dcat:keyword "umwelt-und-klima" ;
+    dcat:landingPage <https://www.stadt-muenster.de/klima/klimaanpassung/stadtklimaanalyse-2025> ;
+    dcat:theme <http://publications.europa.eu/resource/authority/data-theme/ENVI> ;
+    foaf:page <https://opendata.stadt-muenster.de/dataset/stadtklimaanalyse-2025-der-stadt-m%C3%BCnster> .
+
+<https://opendata.stadt-muenster.de/sites/default/files/PHK_Geopackage.zip> a rdfs:Resource .
+
+<https://www.stadt-muenster.de/klima/klimaanpassung/stadtklimaanalyse-2025> a foaf:Document .
+
+<http://dcat-ap.de/def/licenses/dl-by-de/2.0> a dct:LicenseDocument ;
+    dct:type <http://purl.org/adms/licencetype/UnknownIPR> .
+
+<https://opendata.stadt-muenster.de/dataset/stadtklimaanalyse-2025-der-stadt-m%C3%BCnster-wms/resource/4de9b89b-fb6b-4c4e-931a-79d437182762> a rdfs:Resource,
+        dcat:Distribution,
+        foaf:Document ;
+    dcatde:licenseAttributionByText """<p>Stadt Münster</p>
+""" ;
+    dct:description """<p>WMS-Service zur Einbindung in GIS-Software.</p>
+""" ;
+    dct:format <http://publications.europa.eu/resource/authority/file-type/WMS_SRVC> ;
+    dct:issued "2026-03-23T16:05:24+01:00"^^xsd:dateTime ;
+    dct:license <http://dcat-ap.de/def/licenses/dl-by-de/2.0> ;
+    dct:modified "2026-03-23T16:12:27+01:00"^^xsd:dateTime ;
+    dct:title "Stadtklimaanalyse / Planungshinweiskarte - WMS - GetCapabilities" ;
+    dcat:accessURL <https://opendata.stadt-muenster.de/dataset/stadtklimaanalyse-2025-der-stadt-m%C3%BCnster-wms/resource/4de9b89b-fb6b-4c4e-931a-79d437182762> ;
+    foaf:page <https://opendata.stadt-muenster.de/dataset/stadtklimaanalyse-2025-der-stadt-m%C3%BCnster-wms/resource/4de9b89b-fb6b-4c4e-931a-79d437182762> .
+
+<https://opendata.stadt-muenster.de/dataset/stadtklimaanalyse-2025-der-stadt-m%C3%BCnster-wms/resource/e3cc8378-00e0-47e8-a176-adfa101a1eb4> a rdfs:Resource,
+        dcat:Distribution,
+        foaf:Document ;
+    dcatde:licenseAttributionByText """<p>Stadt Münster</p>
+""" ;
+    dct:format <http://publications.europa.eu/resource/authority/file-type/ZIP> ;
+    dct:issued "2026-06-19T13:04:20+02:00"^^xsd:dateTime ;
+    dct:license <http://dcat-ap.de/def/licenses/dl-by-de/2.0> ;
+    dct:modified "2026-06-19T13:04:20+02:00"^^xsd:dateTime ;
+    dct:title "Stadtklimaanalyse - Geopackage" ;
+    spdx:checksum [ a spdx:Checksum ;
+            spdx:algorithm <http://dcat-ap.de/def/hashAlgorithms/md/5> ;
+            spdx:checksumValue "5af9315d327fa3f62adcb5fe4c4df38e"^^xsd:hexBinary ] ;
+    dcat:accessURL <https://opendata.stadt-muenster.de/dataset/stadtklimaanalyse-2025-der-stadt-m%C3%BCnster-wms/resource/e3cc8378-00e0-47e8-a176-adfa101a1eb4> ;
+    dcat:byteSize 30646576.0 ;
+    dcat:downloadURL <https://opendata.stadt-muenster.de/sites/default/files/PHK_Geopackage.zip> ;
+    dcat:mediaType "application/zip" ;
+    foaf:page <https://opendata.stadt-muenster.de/dataset/stadtklimaanalyse-2025-der-stadt-m%C3%BCnster-wms/resource/e3cc8378-00e0-47e8-a176-adfa101a1eb4> .
+
+<https://opendata.stadt-muenster.de/dataset/stadtklimaanalyse-2025-der-stadt-m%C3%BCnster-wms/resource/eecb7e0c-d712-4ec7-a10b-7a67bc722453> a rdfs:Resource,
+        dcat:Distribution,
+        foaf:Document ;
+    dcatde:licenseAttributionByText """<p>Stadt Münster</p>
+""" ;
+    dct:description """<p>Möglichkeit zur Erkundung der Daten im Internetbrowser.</p>
+""" ;
+    dct:format <http://publications.europa.eu/resource/authority/file-type/HTML> ;
+    dct:issued "2026-03-23T16:01:38+01:00"^^xsd:dateTime ;
+    dct:license <http://dcat-ap.de/def/licenses/dl-by-de/2.0> ;
+    dct:modified "2026-03-23T16:12:00+01:00"^^xsd:dateTime ;
+    dct:title "Interaktives Kartentool \"Stadtklimaportal\"" ;
+    dcat:accessURL <https://opendata.stadt-muenster.de/dataset/stadtklimaanalyse-2025-der-stadt-m%C3%BCnster-wms/resource/eecb7e0c-d712-4ec7-a10b-7a67bc722453> ;
+    foaf:page <https://opendata.stadt-muenster.de/dataset/stadtklimaanalyse-2025-der-stadt-m%C3%BCnster-wms/resource/eecb7e0c-d712-4ec7-a10b-7a67bc722453> .
+
