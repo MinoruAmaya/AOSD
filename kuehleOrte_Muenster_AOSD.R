@@ -10,6 +10,8 @@
 library(sf); library(dplyr); library(ggplot2)
 library(spdep); library(spatstat); library(spatialreg)
 library(readr); library(lubridate)
+# Arbeitsverzeichnis festlegen
+setwd("C:/Users/longl/OneDrive - Universität Münster/Dokumente/GitHub/AOSD")
 
 crs_ms <- 25832   # ETRS89 / UTM 32N
 gpkg   <- "C:/Users/longl/OneDrive - Universität Münster/Dokumente/GitHub/AOSD/data/PHK_Muenster_rev00.gpkg"

@@ -1,8 +1,0 @@
-Analysis date: 2026-12-13
-Study area: Münster city centre
-OSM tags: leisure=park; amenity=drinking_water
-KDE bandwidth: 250 metres
-Buffer distance: 300 metres
-Coordinate system: EPSG:25832
-OSM amenities are proxies, not verified cooling sites
-Temperature time zone assumed: Europe/Berlin
