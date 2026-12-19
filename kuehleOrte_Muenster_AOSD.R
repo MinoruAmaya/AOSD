@@ -217,47 +217,118 @@ summary(m_sar)
 
 
 
+
 # Bedarfsgebiete
+
+# Belastungsklassen umkehren
+wohn$belastung <- 6 - wohn$BiB_test
+
+## Einfache Regel: hohe Belastung und mehr als 500 m Entfernung
+wohn$bedarf_regel <- wohn$belastung >= 4 & wohn$dist_min > 500
+
+table(wohn$bedarf_regel)
+
+## Bedarfsindex aus standardisierter Belastung und Entfernung
+wohn$need <- as.numeric(
+  scale(wohn$belastung) + scale(wohn$dist_min)
+)
+
+## Getis-Ord Gi* mit den fünf nächsten Nachbarn
+## einschließlich der betrachteten Wohnfläche selbst
+lw_self <- nb2listw(include.self(nb), style = "W")
+
+wohn$gi <- as.numeric(localG(wohn$need, lw_self))
+
 ## Karte 1: Hotspots (Gi*)
+
 wohn$hot_lab <- factor(
-  case_when(wohn$gi >  1.96 ~ "Hoher Bedarf (Hotspot)",
-            wohn$gi < -1.96 ~ "Geringer Bedarf (Coldspot)",
-            TRUE            ~ "Kein auffälliges Muster"),
-  levels = c("Hoher Bedarf (Hotspot)", "Kein auffälliges Muster",
-             "Geringer Bedarf (Coldspot)"))
+  case_when(
+    wohn$gi >  1.96 ~ "Hoher Bedarf (Hotspot)",
+    wohn$gi < -1.96 ~ "Geringer Bedarf (Coldspot)",
+    TRUE            ~ "Kein auffälliges Muster"
+  ),
+  levels = c(
+    "Hoher Bedarf (Hotspot)",
+    "Kein auffälliges Muster",
+    "Geringer Bedarf (Coldspot)"
+  )
+)
+
+table(wohn$hot_lab)
 
 ggplot() +
   geom_sf(data = wohn, aes(fill = hot_lab), colour = NA) +
-  geom_sf(data = kuehl_aoi, aes(colour = "Vorhandener Kühlort"), size = 0.9) +
-  scale_fill_manual(values = c("Hoher Bedarf (Hotspot)" = "firebrick",
-                               "Kein auffälliges Muster" = "grey85",
-                               "Geringer Bedarf (Coldspot)" = "steelblue"),
-                    name = "Bedarf an zusätzlichen\nKühlorten (Gi*)", drop = FALSE) +
-  scale_colour_manual(values = c("Vorhandener Kühlort" = "black"), name = NULL) +
+  geom_sf(data = kuehl_aoi,
+          aes(colour = "Vorhandener Kühlort"), size = 0.9) +
+  scale_fill_manual(
+    values = c(
+      "Hoher Bedarf (Hotspot)" = "firebrick",
+      "Kein auffälliges Muster" = "grey85",
+      "Geringer Bedarf (Coldspot)" = "steelblue"
+    ),
+    name = "Bedarf an zusätzlichen\nKühlorten (Gi*)",
+    drop = FALSE
+  ) +
+  scale_colour_manual(
+    values = c("Vorhandener Kühlort" = "black"),
+    name = NULL
+  ) +
   coord_sf(xlim = xlim_bb, ylim = ylim_bb) +
-  labs(title = "Wo fehlen Kühlorte? Bedarfs-Hotspots in der Innenstadt Münsters",
-       subtitle = "Rot: Wohnflächen, die samt ihrer Nachbarschaft stark hitzebelastet und weit von Kühlorten entfernt sind",
-       caption = paste0("Methode: Getis-Ord Gi* (5 nächste Nachbarn), z > 1,96 bzw. < -1,96 (5-%-Niveau)\n",
-                        "Bedarfsindex = standardisierte Belastungsklasse + standardisierte Luftlinien-Entfernung\n",
-                        "Daten: Stadt Münster (Stadtklimaanalyse 2025, Cooler Stadtplan)")) +
+  labs(
+    title = "Wo fehlen Kühlorte? Bedarfs-Hotspots in der Innenstadt Münsters",
+    subtitle = "Rot: Wohnflächen mit einem auffällig hohen Bedarfsindex in ihrer Nachbarschaft",
+    caption = paste0(
+      "Methode: Getis-Ord Gi* (5 nächste Nachbarn), z > 1,96 bzw. < -1,96 (5-%-Niveau)\n",
+      "Bedarfsindex = standardisierte Belastungsklasse + standardisierte Luftlinien-Entfernung\n",
+      "Daten: Stadt Münster (Stadtklimaanalyse 2025, Cooler Stadtplan)"
+    )
+  ) +
   theme_minimal() +
   theme(plot.subtitle = element_text(size = 9))
 
+
 ## Karte 2: einfache Regel (hohe Belastung UND weit vom nächsten Kühlort)
+
 ggplot() +
   geom_sf(data = wohn, aes(fill = bedarf_regel), colour = NA) +
-  geom_sf(data = kuehl_aoi, aes(colour = "Vorhandener Kühlort"), size = 0.9) +
-  scale_fill_manual(values = c("FALSE" = "grey85", "TRUE" = "firebrick"),
-                    labels = c("FALSE" = "Kein erhöhter Bedarf",
-                               "TRUE"  = "Hoher Bedarf (Belastungsklasse ≥ 4\nund > 500 m zum nächsten Kühlort)"),
-                    name = "Bedarf (einfache Regel)") +
-  scale_colour_manual(values = c("Vorhandener Kühlort" = "black"), name = NULL) +
+  geom_sf(data = kuehl_aoi,
+          aes(colour = "Vorhandener Kühlort"), size = 0.9) +
+  scale_fill_manual(
+    values = c(
+      "FALSE" = "grey85",
+      "TRUE" = "firebrick"
+    ),
+    labels = c(
+      "FALSE" = "Kein erhöhter Bedarf",
+      "TRUE" = "Hoher Bedarf (hohe bis sehr hohe Belastung\nund > 500 m zum nächsten Kühlort)"
+    ),
+    name = "Bedarf (einfache Regel)"
+  ) +
+  scale_colour_manual(
+    values = c("Vorhandener Kühlort" = "black"),
+    name = NULL
+  ) +
   coord_sf(xlim = xlim_bb, ylim = ylim_bb) +
-  labs(title = "Wohnflächen mit hoher Belastung und weitem Weg zum nächsten Kühlort",
-       caption = "Entfernung = Luftlinie vom Mittelpunkt der Wohnfläche\nDaten: Stadt Münster (Stadtklimaanalyse 2025, Cooler Stadtplan)") +
+  labs(
+    title = "Wohnflächen mit hoher Belastung und weitem Weg zum nächsten Kühlort",
+    caption = paste0(
+      "Entfernung = Luftlinie vom Mittelpunkt der Wohnfläche\n",
+      "Daten: Stadt Münster (Stadtklimaanalyse 2025, Cooler Stadtplan)"
+    )
+  ) +
   theme_minimal()
 
 
+# Vergleich beider Methoden
+table(wohn$hot_lab, wohn$bedarf_regel)
+
+# Wohnflächen mit hohem Bedarf nach beiden Methoden
+wohn$prioritaet <- wohn$bedarf_regel & wohn$gi > 1.96
+
+table(wohn$prioritaet)
+
+# Prozentualer Anteil
+round(mean(wohn$prioritaet) * 100, 2)
 
 
 
@@ -308,4 +379,142 @@ ggplot(filter(alle, as.Date(zeit) %in% (heisser_tag + 0:1)),
        x = "Zeit", y = "Lufttemperatur (°C)",
        caption = "Daten: Stadt Münster, Stadt Temperatur (DL-DE BY 2.0)") +
   theme_minimal()
+
+
+
+
+
+
+
+# Alle Abbildungen / Figuren werden gespeichert
+library(sf); library(dplyr); library(ggplot2); library(spatstat)
+
+dir.create("figures", showWarnings = FALSE)
+xlim_bb <- unname(c(bb["xmin"], bb["xmax"]))
+ylim_bb <- unname(c(bb["ymin"], bb["ymax"]))
+
+
+## Untersuchungsgebiet
+p1 <- ggplot() +
+  geom_sf(data = grenze, fill = "grey95", colour = "grey30") +
+  geom_sf(data = aoi, colour = "red", fill = NA, linewidth = 0.8) +
+  annotate("text", x = unname(bb["xmin"]), y = unname(bb["ymin"]) - 1000,
+           label = "Untersuchungsgebiet (Innenstadt)", colour = "red",
+           hjust = 0, size = 3.5) +
+  labs(title = "Stadtgebiet Münster mit Untersuchungsgebiet",
+       subtitle = "Rotes Rechteck: Ausschnitt (ca. 5,5 × 5 km) für die Analyse der Kühlorte",
+       caption = "Daten: Stadt Münster (Stadtgrenze aus PHK-Geopackage)") +
+  theme_minimal()
+ggsave("figures/fig01_untersuchungsgebiet.png", p1, width = 8, height = 7, dpi = 200, bg = "white")
+
+
+## Belastung und Kühlorte
+p2 <- ggplot() +
+  geom_sf(data = bio, aes(fill = factor(BiB_test)), colour = NA) +
+  geom_sf(data = kuehl_aoi, aes(colour = typ), size = 2) +
+  scale_fill_brewer(palette = "YlOrRd", name = "Belastungsklasse\n(BiB_test)") +
+  scale_colour_brewer(palette = "Dark2", name = "Kühlort-Typ") +
+  coord_sf(xlim = xlim_bb, ylim = ylim_bb) +
+  labs(title = "Bioklimatische Belastung und Kühlorte in der Innenstadt Münsters",
+       caption = "Daten: Stadt Münster, Stadtklimaanalyse 2025 und Cooler Stadtplan") +
+  theme_minimal()
+ggsave("figures/fig02_belastung_kuehlorte.png", p2, width = 10, height = 7, dpi = 200, bg = "white")
+
+
+## Kerndichte
+png("figures/fig03_kerndichte.png", width = 1600, height = 1400, res = 200)
+plot(dens, main = "Kernel-Dichte der Kühlorte (pro km²)",
+     xlab = "Ost (km)", ylab = "Nord (km)")
+plot(pp_km, add = TRUE, pch = 20, cex = 0.4)
+dev.off()
+
+
+## L-Funktion gegen Zufall
+png("figures/fig04_l_funktion.png", width = 1800, height = 1200, res = 200)
+plot(env, main = "L-Funktion: Abweichung vom Zufallsmuster",
+     xlab = "Abstand r (m)", ylab = "L(r) − r  (>0: geklumpt, <0: gleichmäßig)",
+     legend = FALSE)
+legend("topleft", bty = "n",
+       legend = c("Beobachtet", "Zufall (CSR)", "Simulationsband"),
+       lty = c(1, 2, NA), pch = c(NA, NA, 15), col = c("black", "red", "grey70"))
+dev.off()
+
+
+## L-Funktion inhomogen
+png("figures/fig05_l_funktion_inhomogen.png", width = 1800, height = 1200, res = 200)
+plot(env2, main = "L-Funktion, inhomogen (Erwartung: Wohndichte)",
+     xlab = "Abstand r (m)", ylab = "L(r) − r", legend = FALSE)
+legend("topleft", bty = "n",
+       legend = c("Beobachtet", "Zufall gemäß Wohndichte", "Simulationsband"),
+       lty = c(1, 2, NA), pch = c(NA, NA, 15), col = c("black", "red", "grey70"))
+dev.off()
+
+
+## Boxplot Entfernung nach Belastungsklasse
+p6 <- ggplot(wohn, aes(factor(heat_mean), dist_min)) +
+  geom_boxplot() +
+  labs(title = "Entfernung zum nächsten Kühlort nach Belastungsklasse",
+       x = "Belastungsklasse (BiB_test)", y = "Luftlinie zum nächsten Kühlort (m)") +
+  theme_minimal()
+ggsave("figures/fig06_boxplot_entfernung.png", p6, width = 8, height = 6, dpi = 200, bg = "white")
+
+
+## Bedarf nach einfacher Regel
+p7 <- ggplot() +
+  geom_sf(data = wohn, aes(fill = bedarf_regel), colour = NA) +
+  geom_sf(data = kuehl_aoi, aes(colour = "Vorhandener Kühlort"), size = 0.9) +
+  scale_fill_manual(values = c("FALSE" = "grey85", "TRUE" = "firebrick"),
+                    labels = c("FALSE" = "Kein erhöhter Bedarf",
+                               "TRUE"  = "Hoher Bedarf (Belastungsklasse ≥ 4\nund > 500 m zum nächsten Kühlort)"),
+                    name = "Bedarf (einfache Regel)") +
+  scale_colour_manual(values = c("Vorhandener Kühlort" = "black"), name = NULL) +
+  coord_sf(xlim = xlim_bb, ylim = ylim_bb) +
+  labs(title = "Wohnflächen mit hoher Belastung und weitem Weg zum nächsten Kühlort",
+       caption = "Entfernung = Luftlinie vom Mittelpunkt der Wohnfläche\nDaten: Stadt Münster (Stadtklimaanalyse 2025, Cooler Stadtplan)") +
+  theme_minimal()
+ggsave("figures/fig07_bedarf_regel.png", p7, width = 10, height = 7, dpi = 200, bg = "white")
+
+
+## Bedarfs-Cluster (Gi*)
+wohn$hot_lab <- factor(
+  case_when(wohn$gi >  1.96 ~ "Hoher Bedarf (Hotspot)",
+            wohn$gi < -1.96 ~ "Geringer Bedarf (Coldspot)",
+            TRUE            ~ "Kein auffälliges Muster"),
+  levels = c("Hoher Bedarf (Hotspot)", "Kein auffälliges Muster",
+             "Geringer Bedarf (Coldspot)"))
+
+p8 <- ggplot() +
+  geom_sf(data = wohn, aes(fill = hot_lab), colour = NA) +
+  geom_sf(data = kuehl_aoi, aes(colour = "Vorhandener Kühlort"), size = 0.9) +
+  scale_fill_manual(values = c("Hoher Bedarf (Hotspot)" = "firebrick",
+                               "Kein auffälliges Muster" = "grey85",
+                               "Geringer Bedarf (Coldspot)" = "steelblue"),
+                    name = "Bedarf an zusätzlichen\nKühlorten (Gi*)", drop = FALSE) +
+  scale_colour_manual(values = c("Vorhandener Kühlort" = "black"), name = NULL) +
+  coord_sf(xlim = xlim_bb, ylim = ylim_bb) +
+  labs(title = "Wo fehlen Kühlorte? Bedarfs-Hotspots in der Innenstadt Münsters",
+       subtitle = "Rot: Wohnflächen, die samt Nachbarschaft stark hitzebelastet und weit von Kühlorten entfernt sind",
+       caption = paste0("Methode: Getis-Ord Gi* (5 nächste Nachbarn), z > 1,96 bzw. < -1,96 (5-%-Niveau)\n",
+                        "Bedarfsindex = standardisierte Belastungsklasse + standardisierte Luftlinien-Entfernung\n",
+                        "Daten: Stadt Münster (Stadtklimaanalyse 2025, Cooler Stadtplan)")) +
+  theme_minimal() +
+  theme(plot.subtitle = element_text(size = 9))
+ggsave("figures/fig08_bedarf_gistar.png", p8, width = 10, height = 7.5, dpi = 200, bg = "white")
+
+
+
+## Messnetz am heißesten Tag 
+p9 <- ggplot(filter(alle, as.Date(zeit) %in% (heisser_tag + 0:1)),
+             aes(zeit, temperature, group = device_id)) +
+  geom_line(alpha = 0.3) +
+  geom_hline(yintercept = 30, colour = "red", linetype = "dashed") +
+  labs(title = paste("Lufttemperatur an den Messstationen ab dem", heisser_tag),
+       subtitle = "Rote Linie: 30 °C (Hitzewarnstufe 'rot' laut Messnetz)",
+       x = "Zeit", y = "Lufttemperatur (°C)",
+       caption = "Daten: Stadt Münster, Stadt Temperatur (DL-DE BY 2.0)") +
+  theme_minimal()
+ggsave("figures/fig09_messnetz_hitzetag.png", p9, width = 9, height = 6, dpi = 200, bg = "white")
+
+
+list.files("figures")   # Kontrolle: sollten 9 Dateien sein
 
