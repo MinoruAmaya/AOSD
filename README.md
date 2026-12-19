@@ -72,7 +72,7 @@ The script needs internet access for the queries to the City of Münster service
 > Image files are in `figures/`. Check the descriptions marked TODO after the final run.
 
 ### Fig. 1: Study area
-![Fig. 1](figures/fig01_untersuchungsgebiet.png)
+![Study area](figures/fig01_untersuchungsgebiet.png)
 
 City boundary of Münster with the red rectangle marking the inner-city area that is analysed.
 
